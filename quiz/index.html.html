@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>30-Question Tech Quiz (C, C++ & Basics)</title>
+  <style>
+    :root {
+      --bg: #0f0c1d;
+      --card: #1a1533;
+      --card-light: #241d45;
+      --accent: #8b5cf6;
+      --accent-hover: #7c3aed;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body {
+      background: radial-gradient(circle at top right, #26184c, var(--bg) 60%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .container {
+      width: 100%;
+      max-width: 720px;
+      background: var(--card);
+      border: 1px solid rgba(139, 92, 246, 0.25);
+      border-radius: 20px;
+      padding: 28px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+    h1 { font-size: 1.5rem; color: #fff; }
+    .subtitle { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
+    .btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 12px 22px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+    .btn:hover { background: var(--accent-hover); }
+    .btn:active { transform: scale(0.98); }
+    .btn-outline {
+      background: transparent;
+      border: 1px solid rgba(139, 92, 246, 0.5);
+      color: #ddd6fe;
+    }
+    .btn-outline:hover { background: rgba(139, 92, 246, 0.15); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin: 20px 0;
+    }
+    .stat-card {
+      background: var(--card-light);
+      padding: 16px;
+      border-radius: 12px;
+      text-align: center;
+    }
+    .stat-card .val { font-size: 1.5rem; font-weight: 700; color: #c4b5fd; }
+    .stat-card .lbl { font-size: 0.8rem; color: var(--muted); margin-top: 4px; }
+    .section-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .sec-btn {
+      background: var(--card-light);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px;
+      padding: 14px 10px;
+      color: var(--text);
+      cursor: pointer;
+      text-align: center;
+      transition: border-color 0.2s;
+    }
+    .sec-btn:hover { border-color: var(--accent); }
+    .sec-btn strong { display: block; font-size: 0.95rem; margin-bottom: 4px; }
+    .sec-btn span { font-size: 0.78rem; color: var(--muted); }
+    .quiz-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .badge {
+      background: rgba(139, 92, 246, 0.2);
+      color: #c4b5fd;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+    .timer-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .timer-pill {
+      font-weight: 700;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.18);
+      color: var(--green);
+      font-size: 0.95rem;
+      min-width: 58px;
+      text-align: center;
+    }
+    .timer-pill.warn { background: rgba(245, 158, 11, 0.2); color: var(--amber); }
+    .timer-pill.danger { background: rgba(239, 68, 68, 0.25); color: var(--red); animation: pulse 0.8s infinite; }
+    .timer-pill.paused { background: rgba(139, 92, 246, 0.25); color: #ddd6fe; animation: none; }
+    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.55; } }
+    .progress-wrap {
+      width: 100%;
+      height: 8px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 22px;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 100%;
+      background: var(--green);
+      transition: width 0.25s linear, background-color 0.25s;
+    }
+    .question-text { font-size: 1.2rem; font-weight: 600; line-height: 1.45; margin-bottom: 18px; }
+    .options { display: grid; gap: 10px; }
+    .opt-btn {
+      background: var(--card-light);
+      border: 1px solid rgba(255,255,255,0.1);
+      color: var(--text);
+      padding: 14px 16px;
+      border-radius: 12px;
+      text-align: left;
+      font-size: 0.98rem;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: var(--accent); background: #2c2454; }
+    .opt-btn.correct { background: rgba(16, 185, 129, 0.2); border-color: var(--green); color: #6ee7b7; }
+    .opt-btn.wrong { background: rgba(239, 68, 68, 0.2); border-color: var(--red); color: #fca5a5; }
+    .opt-btn:disabled { cursor: default; }
+    .feedback {
+      margin-top: 16px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      display: none;
+    }
+    .feedback.ok { display: block; background: rgba(16, 185, 129, 0.15); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.4); }
+    .feedback.bad { display: block; background: rgba(239, 68, 68, 0.15); color: #fca5a5; border: 1px solid rgba(239,68,68,0.4); }
+    .feedback.info { display: block; background: rgba(139, 92, 246, 0.18); color: #ddd6fe; border: 1px solid rgba(139, 92, 246, 0.45); }
+    .quiz-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 22px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .footer-right { display: flex; gap: 10px; }
+    .hint {
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 14px;
+    }
+    .kbd {
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 4px;
+      padding: 1px 6px;
+      font-family: monospace;
+      color: #fff;
+    }
+    .hidden { display: none; }
+    .score-big { font-size: 3rem; font-weight: 800; color: #c4b5fd; text-align: center; margin: 10px 0; }
+    .review-item {
+      background: var(--card-light);
+      padding: 12px 14px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      font-size: 0.9rem;
+    }
+    .review-item .ans-ok { color: var(--green); }
+    .review-item .ans-bad { color: var(--red); }
+    @media (max-width: 600px) {
+      .stats-grid, .section-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Tech Quiz Challenge</h1>
+        <div class="subtitle">C Programming • C++ • Computer Basics (15s per question)</div>
+      </div>
+      <button id="soundToggle" class="btn btn-outline" style="padding:8px 14px;font-size:0.85rem;">Sound: ON</button>
+    </header>
+
+    <!-- Start Screen -->
+    <section id="startScreen">
+      <div class="stats-grid">
+        <div class="stat-card"><div class="val">30</div><div class="lbl">Total Questions</div></div>
+        <div class="stat-card"><div class="val">3</div><div class="lbl">Sections</div></div>
+        <div class="stat-card"><div class="val">15s</div><div class="lbl">Timer / Question</div></div>
+      </div>
+      <button id="startFullBtn" class="btn" style="width:100%;">Start Full Quiz (30 Questions)</button>
+      <div class="section-grid">
+        <button class="sec-btn" onclick="startQuiz(0, 10)"><strong>Part 1: C</strong><span>10 Qs • 2.5 mins</span></button>
+        <button class="sec-btn" onclick="startQuiz(10, 20)"><strong>Part 2: C++</strong><span>10 Qs • 2.5 mins</span></button>
+        <button class="sec-btn" onclick="startQuiz(20, 30)"><strong>Part 3: Basics</strong><span>10 Qs • 2.5 mins</span></button>
+      </div>
+      <div class="hint">Tip: Press <span class="kbd">Space</span> during quiz to pause/resume timer • Click <strong>Pass / Reset 15s</strong> to carry forward to next team</div>
+    </section>
+
+    <!-- Quiz Screen -->
+    <section id="quizScreen" class="hidden">
+      <div class="quiz-top">
+        <span id="sectionBadge" class="badge">Part 1: C</span>
+        <span id="qCounter" style="color:var(--muted);font-size:0.9rem;">Question 1 / 30</span>
+        <div class="timer-group">
+          <span id="timerPill" class="timer-pill">15s</span>
+          <button id="pauseBtn" class="btn btn-outline" style="padding:5px 12px;font-size:0.8rem;">Pause</button>
+        </div>
+      </div>
+      <div class="progress-wrap"><div id="progressBar" class="progress-bar"></div></div>
+      <div id="questionText" class="question-text"></div>
+      <div id="optionsContainer" class="options"></div>
+      <div id="feedbackBox" class="feedback"></div>
+      <div class="quiz-footer">
+        <button id="quitBtn" class="btn btn-outline">Home</button>
+        <div class="footer-right">
+          <button id="passBtn" class="btn btn-outline" title="Carry forward same question with fresh 15s timer">Pass / Reset 15s</button>
+          <button id="nextBtn" class="btn" disabled>Next Question →</button>
+        </div>
+      </div>
+      <div class="hint">Press <span class="kbd">Space</span> to Stop / Resume Timer manually</div>
+    </section>
+
+    <!-- Results Screen -->
+    <section id="resultScreen" class="hidden">
+      <h2 style="text-align:center;">Quiz Completed!</h2>
+      <div id="scoreBig" class="score-big">0 / 30</div>
+      <p id="scorePct" style="text-align:center;color:var(--muted);margin-bottom:20px;"></p>
+      <div style="display:flex;gap:10px;justify-content:center;margin-bottom:20px;">
+        <button id="restartBtn" class="btn">Restart Quiz</button>
+        <button id="toggleReviewBtn" class="btn btn-outline">Review Answers</button>
+      </div>
+      <div id="reviewContainer" class="hidden"></div>
+    </section>
+  </div>
+
+  <script>
+    const TIME_LIMIT = 15;
+    const ALL_QUESTIONS = [
+      // Part 1: C (10)
+      { sec: "Part 1: C", q: "Who developed the C language?", opts: ["James Gosling", "Dennis Ritchie", "Bjarne Stroustrup", "Guido van Rossum"], ans: 1 },
+      { sec: "Part 1: C", q: "Which function is the starting point of a C program?", opts: ["start()", "main()", "begin()", "run()"], ans: 1 },
+      { sec: "Part 1: C", q: "Which loop executes at least once?", opts: ["for", "while", "do-while", "None"], ans: 2 },
+      { sec: "Part 1: C", q: "Which operator represents logical AND?", opts: ["&", "&&", "||", "!"], ans: 1 },
+      { sec: "Part 1: C", q: "Which operator is used to get the address of a variable?", opts: ["*", "&", "%", "@"], ans: 1 },
+      { sec: "Part 1: C", q: "Which header file contains malloc()?", opts: ["stdio.h", "stdlib.h", "string.h", "conio.h"], ans: 1 },
+      { sec: "Part 1: C", q: "What is a pointer?", opts: ["A loop", "A variable that stores an address", "A function", "An operator"], ans: 1 },
+      { sec: "Part 1: C", q: "Which keyword skips the current loop iteration?", opts: ["break", "continue", "return", "switch"], ans: 1 },
+      { sec: "Part 1: C", q: "Which operator accesses a structure member through a pointer?", opts: [".", "->", "&", "*"], ans: 1 },
+      { sec: "Part 1: C", q: "What is recursion?", opts: ["A loop inside a loop", "A function calling itself", "A variable declaration", "A type conversion"], ans: 1 },
+      // Part 2: C++ (10)
+      { sec: "Part 2: C++", q: "Who developed C++?", opts: ["Dennis Ritchie", "James Gosling", "Bjarne Stroustrup", "Guido van Rossum"], ans: 2 },
+      { sec: "Part 2: C++", q: "Which concept combines data and functions into one unit?", opts: ["Inheritance", "Encapsulation", "Polymorphism", "Compilation"], ans: 1 },
+      { sec: "Part 2: C++", q: "Which operator is used for scope resolution?", opts: [":", "::", ".", "->"], ans: 1 },
+      { sec: "Part 2: C++", q: "Which feature allows the same function name with different parameters?", opts: ["Function overloading", "Inheritance", "Encapsulation", "Compilation"], ans: 0 },
+      { sec: "Part 2: C++", q: "Which concept allows a class to acquire properties of another class?", opts: ["Abstraction", "Inheritance", "Polymorphism", "Compilation"], ans: 1 },
+      { sec: "Part 2: C++", q: "Which function is automatically called when an object is created?", opts: ["Destructor", "Constructor", "Main function", "Friend function"], ans: 1 },
+      { sec: "Part 2: C++", q: "What is polymorphism?", opts: ["One name, many forms", "One class only", "Data hiding", "Memory allocation"], ans: 0 },
+      { sec: "Part 2: C++", q: "Which keyword is used to define a virtual function?", opts: ["virtual", "static", "friend", "inline"], ans: 0 },
+      { sec: "Part 2: C++", q: "Which operator releases dynamically allocated memory in C++?", opts: ["remove", "free", "delete", "clear"], ans: 2 },
+      { sec: "Part 2: C++", q: "What is the default access specifier in a C++ class?", opts: ["public", "private", "protected", "friend"], ans: 1 },
+      // Part 3: Basics (10)
+      { sec: "Part 3: Basics", q: "Which type of memory is non-volatile?", opts: ["RAM", "Cache", "ROM", "Register"], ans: 2 },
+      { sec: "Part 3: Basics", q: "Which component is responsible for converting source code into machine code?", opts: ["Compiler", "Browser", "Editor", "Debugger"], ans: 0 },
+      { sec: "Part 3: Basics", q: "What is the main purpose of cache memory?", opts: ["Permanent storage", "Reduce CPU access time", "Increase screen resolution", "Connect networks"], ans: 1 },
+      { sec: "Part 3: Basics", q: "Which data structure follows LIFO?", opts: ["Queue", "Stack", "Linked List", "Tree"], ans: 1 },
+      { sec: "Part 3: Basics", q: "What is the time complexity of binary search in a sorted array?", opts: ["O(n)", "O(n²)", "O(log n)", "O(1)"], ans: 2 },
+      { sec: "Part 3: Basics", q: "Which SQL command removes all rows from a table while retaining its structure?", opts: ["DROP", "DELETE", "TRUNCATE", "ALTER"], ans: 2 },
+      { sec: "Part 3: Basics", q: "Which CPU scheduling algorithm uses a fixed time slice?", opts: ["FCFS", "SJF", "Round Robin", "Priority Scheduling"], ans: 2 },
+      { sec: "Part 3: Basics", q: "Which OSI layer is responsible for routing packets?", opts: ["Physical Layer", "Data Link Layer", "Network Layer", "Session Layer"], ans: 2 },
+      { sec: "Part 3: Basics", q: "What is the default port number for HTTPS?", opts: ["21", "25", "80", "443"], ans: 3 },
+      { sec: "Part 3: Basics", q: "Which cryptographic algorithm is an asymmetric encryption algorithm?", opts: ["AES", "DES", "RSA", "SHA-256"], ans: 2 }
+    ];
+
+    let activeQs = [], idx = 0, score = 0, timeLeft = TIME_LIMIT, timer = null, history = [], soundOn = true;
+    let isPaused = false, isAnswered = false;
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+    function beep(freq, dur) {
+      if (!soundOn) return;
+      try {
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.frequency.value = freq; g.gain.value = 0.08;
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(); setTimeout(() => o.stop(), dur);
+      } catch (e) {}
+    }
+
+    const $ = id => document.getElementById(id);
+    $('soundToggle').onclick = () => {
+      soundOn = !soundOn;
+      $('soundToggle').textContent = `Sound: ${soundOn ? 'ON' : 'OFF'}`;
+    };
+    $('startFullBtn').onclick = () => startQuiz(0, 30);
+    $('quitBtn').onclick = () => { clearInterval(timer); showScreen('startScreen'); };
+    $('restartBtn').onclick = () => startQuiz(0, activeQs.length);
+    $('toggleReviewBtn').onclick = () => $('reviewContainer').classList.toggle('hidden');
+    $('nextBtn').onclick = () => { idx++; idx < activeQs.length ? loadQuestion() : showResults(); };
+    $('pauseBtn').onclick = () => togglePause();
+    $('passBtn').onclick = () => passToNextTeam();
+
+    // Spacebar manually pauses / resumes the timer
+    document.addEventListener('keydown', (e) => {
+      if (e.code === 'Space') {
+        const quizVisible = !$('quizScreen').classList.contains('hidden');
+        if (quizVisible && !isAnswered && timeLeft > 0) {
+          e.preventDefault();
+          togglePause();
+        }
+      }
+    });
+
+    function showScreen(id) {
+      ['startScreen', 'quizScreen', 'resultScreen'].forEach(s => $(s).classList.add('hidden'));
+      $(id).classList.remove('hidden');
+    }
+
+    function startQuiz(start, end) {
+      activeQs = ALL_QUESTIONS.slice(start, end);
+      idx = 0; score = 0; history = [];
+      showScreen('quizScreen');
+      loadQuestion();
+    }
+
+    function startCountdown() {
+      clearInterval(timer);
+      timer = setInterval(() => {
+        if (isPaused) return;
+        timeLeft--;
+        updateTimerUI();
+        if (timeLeft <= 0) {
+          clearInterval(timer);
+          selectAnswer(-1);
+        }
+      }, 1000);
+    }
+
+    function togglePause() {
+      if (isAnswered || timeLeft <= 0) return;
+      isPaused = !isPaused;
+      if (isPaused) {
+        clearInterval(timer);
+        $('pauseBtn').textContent = 'Resume';
+        $('feedbackBox').className = 'feedback info';
+        $('feedbackBox').textContent = 'Timer Paused! Press Spacebar or Resume to continue.';
+      } else {
+        $('pauseBtn').textContent = 'Pause';
+        $('feedbackBox').className = 'feedback';
+        startCountdown();
+      }
+      updateTimerUI();
+    }
+
+    function passToNextTeam() {
+      // Carry forward the exact same question with a fresh 15s timer
+      clearInterval(timer);
+      isPaused = false;
+      isAnswered = false;
+      timeLeft = TIME_LIMIT;
+      $('pauseBtn').textContent = 'Pause';
+      $('pauseBtn').disabled = false;
+      $('nextBtn').disabled = true;
+      $('feedbackBox').className = 'feedback info';
+      $('feedbackBox').textContent = 'Passed to next team! Fresh 15s timer started.';
+      const btns = document.querySelectorAll('.opt-btn');
+      btns.forEach(b => {
+        b.disabled = false;
+        b.classList.remove('correct', 'wrong');
+      });
+      updateTimerUI();
+      startCountdown();
+    }
+
+    function loadQuestion() {
+      clearInterval(timer);
+      isPaused = false;
+      isAnswered = false;
+      const q = activeQs[idx];
+      $('sectionBadge').textContent = q.sec;
+      $('qCounter').textContent = `Question ${idx + 1} / ${activeQs.length}`;
+      $('questionText').textContent = q.q;
+      $('feedbackBox').className = 'feedback';
+      $('nextBtn').disabled = true;
+      $('pauseBtn').disabled = false;
+      $('pauseBtn').textContent = 'Pause';
+      const box = $('optionsContainer');
+      box.innerHTML = '';
+      q.opts.forEach((opt, i) => {
+        const b = document.createElement('button');
+        b.className = 'opt-btn';
+        b.textContent = `${String.fromCharCode(65 + i)}) ${opt}`;
+        b.onclick = () => selectAnswer(i);
+        box.appendChild(b);
+      });
+      timeLeft = TIME_LIMIT;
+      updateTimerUI();
+      startCountdown();
+    }
+
+    function updateTimerUI() {
+      const pill = $('timerPill'), bar = $('progressBar');
+      pill.textContent = isPaused ? `PAUSED (${timeLeft}s)` : `${timeLeft}s`;
+      bar.style.width = `${(timeLeft / TIME_LIMIT) * 100}%`;
+      pill.className = 'timer-pill';
+      if (isPaused) {
+        pill.classList.add('paused');
+        bar.style.background = 'var(--accent)';
+      } else if (timeLeft > 8) {
+        bar.style.background = 'var(--green)';
+      } else if (timeLeft > 4) {
+        pill.classList.add('warn');
+        bar.style.background = 'var(--amber)';
+      } else {
+        pill.classList.add('danger');
+        bar.style.background = 'var(--red)';
+      }
+    }
+
+    function selectAnswer(choice) {
+      clearInterval(timer);
+      isAnswered = true;
+      isPaused = false;
+      $('pauseBtn').disabled = true;
+      $('pauseBtn').textContent = 'Pause';
+      const q = activeQs[idx];
+      const btns = document.querySelectorAll('.opt-btn');
+      btns.forEach((b, i) => {
+        b.disabled = true;
+        if (i === q.ans) b.classList.add('correct');
+        else if (i === choice) b.classList.add('wrong');
+      });
+      const correct = choice === q.ans;
+      if (correct) {
+        score++;
+        beep(660, 140);
+        $('feedbackBox').className = 'feedback ok';
+        $('feedbackBox').textContent = 'Correct Answer!';
+      } else {
+        beep(220, 220);
+        $('feedbackBox').className = 'feedback bad';
+        $('feedbackBox').textContent = choice === -1
+          ? `Time's up! Right answer: ${String.fromCharCode(65 + q.ans)}) ${q.opts[q.ans]}`
+          : `Wrong! Right answer: ${String.fromCharCode(65 + q.ans)}) ${q.opts[q.ans]}`;
+      }
+      history.push({ q: q.q, picked: choice === -1 ? 'Timed out' : q.opts[choice], right: q.opts[q.ans], ok: correct });
+      $('nextBtn').disabled = false;
+      $('nextBtn').textContent = idx + 1 === activeQs.length ? 'View Results →' : 'Next Question →';
+    }
+
+    function showResults() {
+      showScreen('resultScreen');
+      $('scoreBig').textContent = `${score} / ${activeQs.length}`;
+      $('scorePct').textContent = `Accuracy: ${Math.round((score / activeQs.length) * 100)}%`;
+      const rev = $('reviewContainer');
+      rev.innerHTML = '';
+      rev.classList.add('hidden');
+      history.forEach((h, i) => {
+        const d = document.createElement('div');
+        d.className = 'review-item';
+        d.innerHTML = `<strong>${i + 1}. ${h.q}</strong><br/>
+          Your answer: <span class="${h.ok ? 'ans-ok' : 'ans-bad'}">${h.picked}</span> |
+          Correct: <span class="ans-ok">${h.right}</span>`;
+        rev.appendChild(d);
+      });
+    }
+  </script>
+</body>
+</html>
